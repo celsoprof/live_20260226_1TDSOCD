@@ -18,13 +18,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.com.fiap.imc_abr.calculadora.classificarImc
 import br.com.fiap.imc_abr.ui.theme.IMCABRTheme
 
 @Composable
 fun PainelResultado(imc: Double) {
     Card(
         modifier = Modifier
-            .padding(horizontal = 32.dp)
+            .padding(horizontal = 32.dp, vertical = 32.dp)
             .fillMaxWidth()
             .height(200.dp),
         colors = CardDefaults.cardColors(
@@ -56,7 +57,7 @@ fun PainelResultado(imc: Double) {
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = "Normal",
+                    text = classificarImc(imc),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF4CAF50),

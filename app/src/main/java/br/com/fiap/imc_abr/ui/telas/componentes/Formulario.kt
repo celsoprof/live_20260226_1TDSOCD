@@ -1,5 +1,6 @@
 package br.com.fiap.imc_abr.ui.telas.componentes
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,21 +26,27 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.fiap.imc_abr.ui.theme.IMCABRTheme
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import br.com.fiap.imc_abr.calculadora.calcularIMC
-
 
 @Composable
 fun Formulario(aoCalcular: (Double) -> Unit) {
 
+    val contexto = LocalContext.current
+    val dados = contexto.getSharedPreferences("registro_peso_altura", Context.MODE_PRIVATE)
+
+    val pesoGravado = dados.getString("peso", "")
+    val alturaGravada = dados.getString("altura", "")
+
+
     var pesoNovo by remember {
-        mutableStateOf("")
+        mutableStateOf(pesoGravado ?: "") // Elvis operator
     }
 
     var alturaNova by remember { // delegate
-        mutableStateOf("")
+        mutableStateOf(alturaGravada ?: "")
     }
 
     Column (
@@ -109,6 +116,10 @@ fun Formulario(aoCalcular: (Double) -> Unit) {
             }
             Button(
                 onClick = {
+                    val editor = dados.edit()
+                    editor.putString("peso", pesoNovo)
+                    editor.putString("altura", alturaNova)
+                    editor.apply()
                     aoCalcular(calcularIMC(pesoNovo.toDouble(), alturaNova.toDouble()))
                 },
                 modifier = Modifier
