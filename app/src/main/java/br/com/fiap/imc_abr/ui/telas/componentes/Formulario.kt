@@ -30,6 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import br.com.fiap.imc_abr.calculadora.calcularIMC
+import br.com.fiap.imc_abr.calculadora.classificarImc
+import br.com.fiap.imc_abr.model.Pesagem
+import br.com.fiap.imc_abr.repository.PesagemRepository
+import java.time.LocalDate
 
 @Composable
 fun Formulario(aoCalcular: (Double) -> Unit) {
@@ -48,6 +52,8 @@ fun Formulario(aoCalcular: (Double) -> Unit) {
     var alturaNova by remember { // delegate
         mutableStateOf(alturaGravada ?: "")
     }
+
+    var pesagemRepository = PesagemRepository(contexto)
 
     Column (
         modifier = Modifier
@@ -120,7 +126,22 @@ fun Formulario(aoCalcular: (Double) -> Unit) {
                     editor.putString("peso", pesoNovo)
                     editor.putString("altura", alturaNova)
                     editor.apply()
-                    aoCalcular(calcularIMC(pesoNovo.toDouble(), alturaNova.toDouble()))
+
+                    val imc = calcularIMC(pesoNovo.toDouble(), alturaNova.toDouble())
+                    val classificacao = classificarImc(imc)
+
+                    val pesagem = Pesagem(
+                        peso = pesoNovo.toDouble(),
+                        altura = alturaNova.toDouble(),
+                        dataPesagem = LocalDate.now().toString(),
+                        imc = imc,
+                        classificacao = classificacao
+                    )
+
+                    val id = pesagemRepository.gravar(pesagem)
+                    println("O id criado foi: $id")
+
+                    aoCalcular(imc)
                 },
                 modifier = Modifier
                     .padding(start = 2.dp)

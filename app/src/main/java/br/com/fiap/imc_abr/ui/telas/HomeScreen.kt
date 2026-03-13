@@ -46,7 +46,7 @@ fun HomeScreen(
         }
         Button(
             onClick = {
-                controleDeNavegacao.navigate("telaInicial")
+                controleDeNavegacao.navigate("telaHistorico")
             },
             modifier = Modifier
                 .padding(bottom = 32.dp)
